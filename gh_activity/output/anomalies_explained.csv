@@ -1,0 +1,7 @@
+day,bin,n_events,n_actors,top_actor,top_actor_share,top_repo,top_repo_share,top_type,top_type_share,verdict
+2015-01-17,2015-01-17 13:55:00,1875,1105,ptzbot,0.169,dimagi/commcare-hq,0.005,PushEvent,0.433,много участников
+2015-01-17,2015-01-17 10:55:00,1503,944,jcabi-github-test2,0.071,jcabi-github-test2/M2l5kZqqHu,0.011,PushEvent,0.441,много участников
+2015-01-17,2015-01-17 15:35:00,1717,1094,sps-yoko,0.063,gmailgem/gmail,0.029,PushEvent,0.51,много участников
+2015-01-01,2015-01-01 03:10:00,1140,366,kinlane,0.543,kinlane/api-stack,0.543,PushEvent,0.792,один аккаунт
+2015-01-01,2015-01-01 04:10:00,940,365,kinlane,0.483,kinlane/api-stack,0.483,PushEvent,0.753,один аккаунт
+2015-01-01,2015-01-01 04:05:00,992,331,kinlane,0.545,kinlane/api-stack,0.545,PushEvent,0.806,один аккаунт
