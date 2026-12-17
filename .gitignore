@@ -1,0 +1,9 @@
+﻿.gradle/
+build/
+**/githubData/
+bin/
+*.class
+data/*.json.gz
+data/*.csv
+data/gharchive/
+.venv/
