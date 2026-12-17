@@ -4,8 +4,10 @@ import java.util.List;
 
 import dev.sarp.gharchive.model.GithubEvent;
 
-public interface DataWriter {
+public interface DataWriter extends AutoCloseable {
+    int writeBatch(List<GithubEvent> events) throws Exception;
 
-    void writeBatch(List<GithubEvent> events);
-
+    @Override
+    default void close() throws Exception {
+    }
 }

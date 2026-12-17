@@ -1,0 +1,4 @@
+{"id":"sample-1","type":"WatchEvent","created_at":"2024-01-15T12:00:00Z","actor":{"id":101,"login":"alice"},"repo":{"id":201,"name":"example/project"},"payload":{"action":"started"}}
+{"id":"sample-2","type":"PullRequestEvent","created_at":"2024-01-15T12:05:00Z","actor":{"id":102,"login":"bob"},"repo":{"id":201,"name":"example/project"},"payload":{"action":"opened","number":42,"pull_request":{"id":301,"title":"Example PR","state":"open"}}}
+{"id":"sample-3","type":"IssuesEvent","created_at":"2024-01-15T12:10:00Z","actor":{"id":103,"login":"carol"},"repo":{"id":202,"name":"example/another"},"payload":{"action":"opened","issue":{"id":401,"number":7,"title":"Example issue","state":"open","labels":[{"name":"bug"}]}}}
+{broken-json

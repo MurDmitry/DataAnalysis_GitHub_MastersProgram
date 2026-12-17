@@ -1,67 +1,75 @@
 package dev.sarp.gharchive.parser;
 
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Objects;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import dev.sarp.gharchive.model.GithubEvent;
-import lombok.AllArgsConstructor;
 
-@AllArgsConstructor
-public class EventParser {
-
+public final class EventParser {
     private final ObjectMapper mapper;
 
-    public GithubEvent parse(String line) throws JsonProcessingException {
-        // Who is json
+    public EventParser(ObjectMapper mapper) {
+        this.mapper = Objects.requireNonNull(mapper, "mapper");
+    }
+
+    public GithubEvent parse(String line, String sourceFile) throws JsonProcessingException {
         JsonNode event = mapper.readTree(line);
-
-        if (event == null) {
-            throw new IllegalArgumentException("Empty Json");
+        if (event == null || !event.isObject()) {
+            throw new IllegalArgumentException("Event must be a JSON object");
         }
 
-        JsonNode typeNode = event.path("type");
-        if (!typeNode.isTextual() || typeNode.asText().isBlank()) {
-            throw new IllegalArgumentException("Invalid type");
+        String type = requiredText(event, "type");
+        String eventId = requiredText(event, "id");
+        Instant createdAt;
+        try {
+            createdAt = Instant.parse(requiredText(event, "created_at"));
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid created_at", e);
         }
-        String type = typeNode.asText();
+        long repoId = requiredPositiveLong(event.path("repo"), "id", "repo.id");
+        String repoName = requiredText(event.path("repo"), "name", "repo.name");
+        long actorId = requiredPositiveLong(event.path("actor"), "id", "actor.id");
+        String actorLogin = optionalText(event.path("actor"), "login");
 
-        JsonNode eventIdNode = event.path("id");
-        if (!eventIdNode.isTextual() || eventIdNode.asText().isBlank()) {
-            throw new IllegalArgumentException("Invalid id");
+        JsonNode payload = event.path("payload");
+        if (payload.isMissingNode() || payload.isNull()) {
+            payload = mapper.createObjectNode();
         }
-        String eventId = eventIdNode.asText();
+        String payloadAction = optionalText(payload, "action");
+        String payloadJson = mapper.writeValueAsString(payload);
 
-        JsonNode createdAtNode = event.path("created_at");
-        if (!createdAtNode.isTextual() || createdAtNode.asText().isBlank()) {
-            throw new IllegalArgumentException("Invalid created_at");
+        return new GithubEvent(
+                eventId, type, createdAt, repoId, repoName, actorId,
+                actorLogin, payloadAction, payloadJson, sourceFile);
+    }
+
+    private static String requiredText(JsonNode parent, String field) {
+        return requiredText(parent, field, field);
+    }
+
+    private static String requiredText(JsonNode parent, String field, String displayName) {
+        JsonNode node = parent.path(field);
+        if (!node.isTextual() || node.asText().isBlank()) {
+            throw new IllegalArgumentException("Invalid " + displayName);
         }
-        Instant createdAt = Instant.parse(createdAtNode.asText());
+        return node.asText();
+    }
 
-        JsonNode repoIdNode = event.path("repo").path("id");
-        if (!repoIdNode.isIntegralNumber()
-                || !repoIdNode.canConvertToLong()
-                || repoIdNode.asLong() <= 0) {
-            throw new IllegalArgumentException("Invalid repo.id");
+    private static long requiredPositiveLong(JsonNode parent, String field, String displayName) {
+        JsonNode node = parent.path(field);
+        if (!node.isIntegralNumber() || !node.canConvertToLong() || node.asLong() <= 0) {
+            throw new IllegalArgumentException("Invalid " + displayName);
         }
-        long repoId = repoIdNode.asLong();
+        return node.asLong();
+    }
 
-        JsonNode repoNameNode = event.path("repo").path("name");
-        if (!repoNameNode.isTextual() || repoNameNode.asText().isBlank()) {
-            throw new IllegalArgumentException("Invalid repo name");
-        }
-        String repoName = repoNameNode.asText();
-
-        JsonNode actorIdNode = event.path("actor").path("id");
-        if (!actorIdNode.isIntegralNumber()
-                || !actorIdNode.canConvertToLong()
-                || actorIdNode.asLong() <= 0) {
-            throw new IllegalArgumentException("Invalid actor.id");
-        }
-
-        long actorId = actorIdNode.asLong();
-
-        return new GithubEvent(eventId, type, createdAt, repoId, repoName, actorId);
+    private static String optionalText(JsonNode parent, String field) {
+        JsonNode node = parent.path(field);
+        return node.isTextual() ? node.asText() : "";
     }
 }
